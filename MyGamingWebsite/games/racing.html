@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Racing</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial;text-align:center;
+}
+h1{color:#00eaff}
+canvas{
+ background:#222;border:3px solid #00eaff;
+ width:min(90vw,360px);height:auto;
+}
+button{
+ background:#00cfff;color:#001018;
+ border:0;border-radius:8px;
+ padding:13px 25px;font-weight:bold;
+ margin:8px;font-size:17px;
+}
+.controls{display:flex;justify-content:center;gap:35px}
+</style>
+</head>
+<body>
+<h1>🏎️ NEON RACING</h1>
+<p>Use ← → keys or buttons to drive</p>
+<canvas id="game" width="360" height="550"></canvas>
+<h3 id="score">Score: 0</h3>
+<div class="controls">
+<button id="left">⬅ LEFT</button>
+<button id="right">RIGHT ➡</button>
+</div>
+<button onclick="restart()">RESTART</button>
+<p><a href="../index.html" style="color:#00eaff">🏠 Home</a></p>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let car, enemies, score, over, keys, frame;
+
+function restart(){
+ car={x:158,y:455,w:42,h:70};
+ enemies=[];score=0;over=false;frame=0;
+ keys={left:false,right:false};
+ document.getElementById("score").textContent="Score: 0";
+}
+function key(e,v){
+ if(e.key==="ArrowLeft")keys.left=v;
+ if(e.key==="ArrowRight")keys.right=v;
+}
+document.addEventListener("keydown",e=>key(e,true));
+document.addEventListener("keyup",e=>key(e,false));
+window.addEventListener("blur",()=>keys={left:false,right:false});
+
+function hold(id,dir){
+ let b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[dir]=true});
+ b.addEventListener("pointerup",()=>keys[dir]=false);
+ b.addEventListener("pointerleave",()=>keys[dir]=false);
+ b.addEventListener("pointercancel",()=>keys[dir]=false);
+}
+hold("left","left");hold("right","right");
+
+function drawCar(x,y,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,42,70);
+ ctx.fillStyle="#bdefff";
+ ctx.fillRect(x+7,y+10,28,17);
+ ctx.fillRect(x+7,y+44,28,14);
+ ctx.fillStyle="#111";
+ ctx.fillRect(x-4,y+12,5,16);
+ ctx.fillRect(x+41,y+12,5,16);
+ ctx.fillRect(x-4,y+48,5,16);
+ ctx.fillRect(x+41,y+48,5,16);
+}
+function update(){
+ if(over)return;
+ frame++;
+ if(keys.left)car.x-=5;
+ if(keys.right)car.x+=5;
+ car.x=Math.max(55,Math.min(263,car.x));
+
+ if(frame%65===0){
+  enemies.push({x:55+Math.floor(Math.random()*4)*65,y:-80});
+ }
+ enemies.forEach(e=>e.y+=4);
+ enemies=enemies.filter(e=>e.y<570);
+
+ for(let e of enemies){
+  if(car.x<e.x+42 && car.x+42>e.x &&
+     car.y<e.y+70 && car.y+70>e.y)over=true;
+ }
+ score++;
+ document.getElementById("score").textContent="Score: "+score;
+}
+function draw(){
+ ctx.fillStyle="#252525";ctx.fillRect(0,0,360,550);
+ ctx.fillStyle="#07833c";ctx.fillRect(0,0,45,550);
+ ctx.fillRect(315,0,45,550);
+ ctx.fillStyle="white";
+ for(let y=0;y<550;y+=100){
+  ctx.fillRect(120,y+(frame%100),7,45);
+  ctx.fillRect(235,y+(frame%100),7,45);
+ }
+ drawCar(car.x,car.y,"#00dfff");
+ enemies.forEach(e=>drawCar(e.x,e.y,"#ff3030"));
+ if(over){
+  ctx.fillStyle="rgba(0,0,0,.75)";
+  ctx.fillRect(0,0,360,550);
+  ctx.fillStyle="white";ctx.textAlign="center";
+  ctx.font="bold 30px Arial";
+  ctx.fillText("GAME OVER",180,260);
+  ctx.font="18px Arial";
+  ctx.fillText("Press RESTART",180,300);
+ }
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+restart();loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Neon Snake</title>
+<style>
+body {
+  background:#080b18;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+canvas {
+  background:#10261f;
+  border:3px solid #00e5ff;
+  max-width:90vw;
+}
+button {
+  padding:12px 25px;
+  margin:10px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+<h1>🐍 Neon Snake</h1>
+<h3>Score: <span id="score">0</span></h3>
+<canvas id="game" width="400" height="400"></canvas>
+<br>
+<button onclick="start()">Start Game</button>
+<p>Use Arrow Keys to Move</p>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let snake,food,dx,dy,score,timer,playing=false;
+
+function start(){
+ clearInterval(timer);
+ snake=[{x:200,y:200}];
+ food={x:100,y:100};
+ dx=20;dy=0;score=0;playing=true;
+ document.getElementById("score").textContent=score;
+ timer=setInterval(update,130);
+ draw();
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"&&dy===0){dx=0;dy=-20;}
+ if(e.key==="ArrowDown"&&dy===0){dx=0;dy=20;}
+ if(e.key==="ArrowLeft"&&dx===0){dx=-20;dy=0;}
+ if(e.key==="ArrowRight"&&dx===0){dx=20;dy=0;}
+});
+function update(){
+ let head={x:snake[0].x+dx,y:snake[0].y+dy};
+ if(head.x<0||head.x>=400||head.y<0||head.y>=400||
+ snake.some(p=>p.x===head.x&&p.y===head.y)){
+ clearInterval(timer);playing=false;
+ alert("Game Over! Score: "+score);return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+ score+=10;
+ document.getElementById("score").textContent=score;
+ food={x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20};
+ }else snake.pop();
+ draw();
+}
+function draw(){
+ ctx.fillStyle="#10261f";
+ ctx.fillRect(0,0,400,400);
+ ctx.fillStyle="#ff4444";
+ ctx.fillRect(food.x,food.y,18,18);
+ ctx.fillStyle="#3ddc84";
+ snake.forEach(p=>ctx.fillRect(p.x,p.y,18,18));
+}
+draw();
+</script>
+</body>
+</html>

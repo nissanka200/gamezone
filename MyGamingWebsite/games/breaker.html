@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Brick Breaker</title>
+<style>
+body{background:#080b18;color:white;text-align:center;font-family:Arial}
+canvas{background:#11182d;border:3px solid #00e5ff;max-width:95vw}
+button{padding:12px 25px;margin:12px}
+</style>
+</head>
+<body>
+<h1>🧱 Brick Breaker</h1>
+<h3>Score: <span id="score">0</span></h3>
+<canvas id="c" width="480" height="400"></canvas><br>
+<button onclick="start()">Start Game</button>
+<p>Use LEFT and RIGHT arrow keys</p>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+let ball,paddle,bricks,score,dx,dy,timer,playing=false;
+function start(){
+ clearInterval(timer);
+ ball={x:240,y:300};
+ paddle=240;dx=3;dy=-3;score=0;playing=true;
+ bricks=[];
+ for(let r=0;r<5;r++)for(let col=0;col<8;col++)
+ bricks.push({x:col*59+5,y:r*25+30,alive:true});
+ document.getElementById("score").textContent=score;
+ timer=setInterval(update,16);
+}
+let left=false,right=false;
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"){left=true;e.preventDefault();}
+ if(e.key==="ArrowRight"){right=true;e.preventDefault();}
+});
+
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft")left=false;
+ if(e.key==="ArrowRight")right=false;
+});
+
+window.addEventListener("blur",()=>{
+ left=false;
+ right=false;
+});
+
+function update(){
+ if(left) paddle-=6;
+ if(right) paddle+=6;
+paddle=Math.max(45,Math.min(435,paddle));
+ ball.x+=dx;ball.y+=dy;
+ if(ball.x<8||ball.x>472)dx=-dx;
+ if(ball.y<8)dy=-dy;
+ if(ball.y>355&&ball.y<375&&Math.abs(ball.x-paddle)<55)dy=-Math.abs(dy);
+ bricks.forEach(b=>{
+ if(b.alive&&ball.x>b.x&&ball.x<b.x+52&&ball.y>b.y&&ball.y<b.y+17){
+ b.alive=false;dy=-dy;score+=10;
+ document.getElementById("score").textContent=score;
+ }});
+ if(bricks.every(b=>!b.alive)){end("YOU WIN!");return;}
+ if(ball.y>400){end("GAME OVER");return;}
+ draw();
+}
+function draw(){
+ x.clearRect(0,0,480,400);
+ bricks.forEach((b,i)=>{
+ if(b.alive){x.fillStyle=["#ff4f81","#ff8a4c","#ffd23f","#3ee6e0","#8b6cff"][Math.floor(i/8)];x.fillRect(b.x,b.y,52,17);}
+ });
+ x.fillStyle="white";x.fillRect(paddle-45,370,90,12);
+ x.beginPath();x.arc(ball.x,ball.y,8,0,Math.PI*2);x.fill();
+}
+function end(msg){
+ clearInterval(timer);playing=false;alert(msg+" Score: "+score);
+}
+draw();
+</script>
+</body>
+</html>

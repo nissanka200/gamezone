@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Star Defender</title>
+<style>
+body{background:#080b18;color:white;text-align:center;font-family:Arial}
+canvas{background:#070b24;border:3px solid #00e5ff;max-width:95vw}
+button{padding:12px 25px;margin:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>🚀 Star Defender</h1>
+<h3>Score: <span id="score">0</span></h3>
+<canvas id="c" width="480" height="480"></canvas>
+<br>
+<button onclick="start()">Start Game</button>
+<p>Move: Arrow Keys | Shoot: Hold Space</p>
+
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+let player,shots,enemies,score,left=false,right=false,fire=false,timer,playing=false;
+
+function start(){
+ clearInterval(timer);
+ player=240;shots=[];enemies=[];score=0;playing=true;
+ document.getElementById("score").textContent=0;
+ timer=setInterval(update,20);
+}
+
+document.addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+ if(e.code==="ArrowLeft")left=true;
+ if(e.code==="ArrowRight")right=true;
+ if(e.code==="Space")fire=true;
+});
+document.addEventListener("keyup",e=>{
+ if(e.code==="ArrowLeft")left=false;
+ if(e.code==="ArrowRight")right=false;
+ if(e.code==="Space")fire=false;
+});
+window.addEventListener("blur",()=>{
+ left=right=fire=false;
+});
+
+let spawn=0,cool=0;
+function update(){
+ if(left)player-=6;
+ if(right)player+=6;
+ player=Math.max(20,Math.min(460,player));
+
+ if(fire&&cool<=0){
+ shots.push({x:player,y:425});
+ cool=10;
+ }
+ if(cool>0)cool--;
+
+ if(spawn++>35){
+ enemies.push({x:20+Math.random()*440,y:-20});
+ spawn=0;
+ }
+
+ shots.forEach(s=>s.y-=9);
+ enemies.forEach(e=>{
+ e.y+=2;
+ shots.forEach(s=>{
+ if(!s.dead&&Math.hypot(s.x-e.x,s.y-e.y)<20){
+ s.dead=true;e.dead=true;score+=10;
+ document.getElementById("score").textContent=score;
+ }
+ });
+ if(e.y>455||(!e.dead&&Math.abs(e.x-player)<22&&e.y>405)){
+ end();return;
+ }
+ });
+
+ shots=shots.filter(s=>s.y>0&&!s.dead);
+ enemies=enemies.filter(e=>!e.dead&&e.y<500);
+
+ draw();
+}
+
+function draw(){
+ x.clearRect(0,0,480,480);
+ x.fillStyle="#ffd23f";
+ shots.forEach(s=>x.fillRect(s.x-2,s.y,4,14));
+ x.font="32px Arial";
+ enemies.forEach(e=>x.fillText("👾",e.x-16,e.y+12));
+ x.fillText("🚀",player-18,450);
+}
+
+function end(){
+ clearInterval(timer);playing=false;
+ alert("GAME OVER! Score: "+score);
+}
+draw();
+</script>
+</body>
+</html>
